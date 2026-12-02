@@ -1,7 +1,5 @@
-from typing import TypedDict
+from langgraph.graph import MessagesState
 
-class AgentState(TypedDict):
-    greeting: str
-    question: str
-    category: str
-    tasks: list[str]   
+
+class AgentState(MessagesState):
+    pass

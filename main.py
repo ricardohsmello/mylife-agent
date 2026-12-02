@@ -1,27 +1,31 @@
+from langgraph.graph import StateGraph, START
+from langgraph.prebuilt import ToolNode
 
-from langgraph.graph import StateGraph, START, END
 from state import AgentState
 from routing import route_decision
+from nodes.agent_router import llm_router_node
+from tools.activities import get_personal_tasks, get_work_tasks
 
-from nodes.starter import starter_node
-from nodes.personal import personal_node
-from nodes.work import work_node
-from nodes.llm_router import llm_router_node
+tool_node = ToolNode([
+    get_personal_tasks,
+    get_work_tasks
+])
 
 graph = StateGraph(AgentState)
 
-graph.add_node("greetings", starter_node)
-graph.add_node("llm", llm_router_node)
-graph.add_node("personal", personal_node)
-graph.add_node("work", work_node)
+graph.add_node("agent", llm_router_node)
+graph.add_node("tools", tool_node)
 
-
-graph.add_edge(START, "greetings")
-graph.add_edge("greetings", "llm")
-graph.add_conditional_edges("llm", route_decision)
-graph.add_edge("personal", END)
-graph.add_edge("work", END)
+graph.add_edge(START, "agent")
+graph.add_conditional_edges("agent", route_decision)
+graph.add_edge("tools", "agent")
 
 app = graph.compile()
 
-print(app.invoke({"question": "Quais tarefas tenho de personal?"}))
+result = app.invoke({
+    "messages": [
+        ("user", "Quais são minhas tarefas de tran?")
+    ]
+})
+
+print(result["messages"][-1].content)
