@@ -1,4 +1,4 @@
-def get_personal_node(_):
+def personal_node(_):
     return {
         "tasks": ["Ir à academia", "Pagar financiamento"]
     }
