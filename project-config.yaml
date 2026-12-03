@@ -6,3 +6,7 @@ memory:
     enabled:
       - semantic
       - episodic
+  extraction_llm:
+    provider: openai
+    model: gpt-4.1-mini
+    api_key_secret: OPENAI_API_KEY
