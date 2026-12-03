@@ -1,0 +1,8 @@
+memory:
+  voyage:
+    model: "voyage-4-large"
+    dimension: 1024
+  extraction:
+    enabled:
+      - semantic
+      - episodic
