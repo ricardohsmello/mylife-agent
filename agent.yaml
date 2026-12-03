@@ -1,0 +1,7 @@
+entrypoint: mylife_agent.main:app
+name: mylife-agent
+framework: langgraph
+sandboxes:
+  agent:
+    network:
+      egress_mode: deny_all

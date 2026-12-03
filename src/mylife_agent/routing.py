@@ -1,4 +1,4 @@
-from state import AgentState
+from mylife_agent.state import AgentState
 from langgraph.graph import END
 
 def route_decision(state: AgentState):

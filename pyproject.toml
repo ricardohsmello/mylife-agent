@@ -6,8 +6,14 @@ readme = "README.md"
 authors = [
     { name = "Ricardo Mello", email = "ricardohsmello@gmail.com" }
 ]
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = [
+    "agent-engine-runner-shared>=0.11.17",
+    "agent-engine-sdk-langgraph>=0.11.17",
+    "langgraph",
+    "langchain-openai",
+    "langchain-core",
+]
 
 [project.scripts]
 mylife-agent = "mylife_agent:main"
