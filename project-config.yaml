@@ -6,6 +6,8 @@ memory:
     enabled:
       - semantic
       - episodic
+      - procedural
+      - taxonomic
   extraction_llm:
     provider: openai
     model: gpt-4.1-mini

@@ -6,7 +6,7 @@ from mylife_agent.app import app
 from mylife_agent.state import AgentState
 from mylife_agent.routing import route_decision
 from mylife_agent.nodes.agent_router import make_llm_router_node
-from mylife_agent.tools.activities import get_personal_tasks, get_work_tasks  # registra as tools
+from mylife_agent.tools.activities import get_personal_tasks, get_work_tasks
 
 @app.entrypoint
 def build_agent():
