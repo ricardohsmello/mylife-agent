@@ -94,12 +94,45 @@ Allow the user to review and approve sensitive or consequential actions before t
 
 ## Technology Stack
 
+**Agent (`mylife-agent/`)**
+
 - Python
 - LangGraph
 - LangChain
 - OpenAI
-- MongoDB (planned)
+- MongoDB Atlas Agent Engine (runtime, deployment, checkpoints, memory)
+- MongoDB (tasks)
 - MongoDB Vector Search (planned)
+
+**Web UI (`mylife-ui/`)**
+
+- Next.js (App Router) + React + TypeScript
+- MongoDB Node.js driver (tasks)
+- react-markdown (agent responses)
+
+## Repository Structure
+
+This is a monorepo with two independent projects:
+
+```
+mylife-agent/      Python agent (LangGraph) deployed on MongoDB Atlas Agent Engine
+  src/mylife_agent/
+    main.py          graph definition and entrypoint
+    nodes/           graph nodes (LLM router)
+    tools/           tools exposed to the LLM (task_tools, memory_tools)
+    service/         business logic and MongoDB access (task_service, memory_service)
+    domain/          domain models (Task)
+  agent.yaml, .agentengine/   Agent Engine config and local dev stack (`agentengine dev up`)
+
+mylife-ui/         Next.js web interface (separate project, own package.json)
+  app/               pages (/, /tasks, /chat) and API routes (/api/chat, /api/tasks, /api/sessions)
+  lib/               server-only helpers (agentengine.ts, tasks.ts)
+  components/        shared UI (ThemeToggle)
+```
+
+The UI never runs the agent. It calls the Agent Engine over HTTP (chat streaming and conversation history)
+and reads/writes the `tasks` collection in MongoDB directly. See [mylife-ui/README.md](mylife-ui/README.md)
+for setup, environment variables and the local vs. production target.
 
 ## Current Status
 
@@ -114,9 +147,16 @@ The initial implementation includes:
 - Tool Calling.
 - Tool execution.
 - Graph cycles.
-- Mock personal and professional task retrieval.
+- Tasks stored in MongoDB (create, list, get, complete) exposed as agent tools.
+- Persistent memory tools backed by the Agent Engine.
+- Web interface (Next.js):
+  - Home with cards (open task count, link to chat).
+  - Tasks screen with a button to finish a task.
+  - Streaming chat with the agent and a conversation history sidebar.
+  - Light and dark themes.
+  - Switchable target: local (`agentengine dev up`) or production.
 
-Persistent memory, MongoDB integration, external knowledge sources, proactive insights, and the user interface are planned for future development.
+External knowledge sources, proactive insights, daily briefing, memory management screens, human-in-the-loop approvals, and the personal timeline are planned for future development.
 
 ## Vision
 

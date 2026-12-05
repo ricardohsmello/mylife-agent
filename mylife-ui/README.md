@@ -63,12 +63,23 @@ You can keep both blocks in the same file and just flip `AGENT_TARGET`.
 
 - `/` – home with cards: open task count (from MongoDB) and a link to the chat.
 - `/tasks` – list of open/finished tasks with a **Finalizar** button.
-- `/chat` – chat with the agent.
+- `/chat` – chat with the agent, with a sidebar of previous conversations (click one to resume it).
 
 Tasks are read/written directly in MongoDB (`mylife.tasks`, same collection as the agent) by
 the Next server (`lib/tasks.ts`, `/api/tasks`). A task without `status` counts as open.
 Local mode uses the Atlas Local port from `dev up` (`mongodb` service in `docker-compose.dev.yml`);
 prod uses `MONGODB_URI`. The prod database must be the one the deployed agent writes to.
+
+## Conversation history
+
+The sidebar uses the Agent Engine sessions API (list sessions + session messages) through
+`/api/sessions` and `/api/sessions/[id]`. Opening a conversation reuses its session id, so the agent
+continues the same thread.
+
+- prod (documented): `GET /api/v1/projects/{id}/sessions[/{session_id}/messages]?workspace_id=...`
+  - https://www.mongodb.com/docs/api/doc/agentengine/operation/operation-get-api-v1-projects-parameter-sessions
+  - https://www.mongodb.com/docs/api/doc/agentengine/operation/operation-get-api-v1-projects-parameter-sessions-parameter-messages
+- local (`dev up`, not documented, verified by testing): `GET /api/v1/sessions[/{session_id}/messages]`
 
 ## How it works
 
