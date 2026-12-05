@@ -22,3 +22,8 @@ sandboxes:
           ports: [443]
 features:
   memory: true
+  
+scaling:
+  replicas: 4
+  agent_idle_ttl_seconds: 60
+  tool_idle_ttl_seconds: 60
