@@ -10,5 +10,6 @@ def _now() -> str:
 class Task:
     title: str
     description: str
-    status: str = "open"  # "open" | "done"; legacy documents without status count as open
+    status: str = "open"  # "open" | "done"; 
     created_at: str = field(default_factory=_now)
+    due_date: str | None = None  # "YYYY-MM-DD"; legacy documents may not have it

@@ -1,6 +1,7 @@
 import os
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from functools import lru_cache
 
 from bson import ObjectId
@@ -16,9 +17,37 @@ def _tasks_collection() -> Collection:
     return client["mylife"]["tasks"]
 
 
-def create_task(task: Task) -> str:
+_TZ = ZoneInfo("America/Sao_Paulo")
+_ALLOWED_DAYS = (1, 3, 7)
+
+
+def today() -> date:
+    return datetime.now(_TZ).date()
+
+
+def _next_weekday(d: date) -> date:
+    while d.weekday() >= 5:  # Saturday/Sunday -> Monday
+        d += timedelta(days=1)
+    return d
+
+
+def default_due_date(due_in_days: int = 1) -> date:
+    """1 = next business day; 3 and 7 = that many days ahead, moved to a weekday."""
+    days = due_in_days if due_in_days in _ALLOWED_DAYS else 1
+    return _next_weekday(today() + timedelta(days=days))
+
+
+def create_task(task: Task, due_in_days: int = 1) -> str:
+    """A task always gets a due date: the one given, or a default based on due_in_days."""
+    if task.due_date:
+        try:
+            task.due_date = date.fromisoformat(task.due_date).isoformat()
+        except ValueError:
+            task.due_date = None
+    if not task.due_date:
+        task.due_date = default_due_date(due_in_days).isoformat()
     result = _tasks_collection().insert_one(asdict(task))
-    return f"Task created with id {result.inserted_id}"
+    return f"Task created with id {result.inserted_id}, due {task.due_date}"
 
 
 def _serialize(doc: dict) -> dict:

@@ -4,9 +4,23 @@ from mylife_agent.service import task_service
 
 
 @app.tool()
-def create_task_tool(title: str, description: str) -> str:
-    """Use this when user wants to create a task"""
-    return task_service.create_task(Task(title=title, description=description))
+def create_task_tool(
+    title: str,
+    description: str,
+    due_date: str | None = None,
+    due_in_days: int = 1,
+) -> str:
+    """Use this to create a task. Every task gets a due date.
+
+    due_date: YYYY-MM-DD, ONLY when the user stated a deadline (resolve words like
+      "Thursday" or "next week" using today's date from the system prompt).
+    due_in_days: used when there is no stated deadline, to set urgency from context:
+      1 = urgent or unspecified (next business day), 3 = soon, 7 = can wait.
+    """
+    return task_service.create_task(
+        Task(title=title, description=description, due_date=due_date),
+        due_in_days=due_in_days,
+    )
 
 
 @app.tool()

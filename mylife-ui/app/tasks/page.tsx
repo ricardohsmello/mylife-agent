@@ -10,7 +10,23 @@ type Task = {
   status: "open" | "done";
   createdAt?: string;
   completedAt?: string;
+  dueDate?: string;
 };
+
+// Due dates are plain YYYY-MM-DD, compared as local calendar days.
+function dueInfo(dueDate?: string): { label: string; cls: string } | null {
+  if (!dueDate) return null;
+  const [y, m, d] = dueDate.split("-").map(Number);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((new Date(y, m - 1, d).getTime() - today.getTime()) / 86400000);
+  const date = `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`;
+  if (days < 0) return { label: `Atrasada ${-days}d · ${date}`, cls: "due overdue" };
+  if (days === 0) return { label: "Vence hoje", cls: "due today" };
+  if (days === 1) return { label: "Vence amanhã", cls: "due soon" };
+  if (days <= 3) return { label: `Vence em ${days}d · ${date}`, cls: "due soon" };
+  return { label: `Vence ${date}`, cls: "due" };
+}
 
 export default function TasksPage() {
   const [filter, setFilter] = useState<"open" | "done">("open");
@@ -77,6 +93,9 @@ export default function TasksPage() {
           <li key={t.id} className="task">
             <div className="task-body">
               <h3>{t.title}</h3>
+              {t.status === "open" && dueInfo(t.dueDate) && (
+                <span className={dueInfo(t.dueDate)!.cls}>{dueInfo(t.dueDate)!.label}</span>
+              )}
               {t.description && <p>{t.description}</p>}
               <small>
                 {t.status === "done" && t.completedAt
