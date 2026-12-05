@@ -1092,6 +1092,7 @@ dependencies = [
     { name = "langchain-core" },
     { name = "langchain-openai" },
     { name = "langgraph" },
+    { name = "pymongo" },
 ]
 
 [package.metadata]
@@ -1101,6 +1102,7 @@ requires-dist = [
     { name = "langchain-core" },
     { name = "langchain-openai" },
     { name = "langgraph" },
+    { name = "pymongo", specifier = ">=4.20.2" },
 ]
 
 [[package]]

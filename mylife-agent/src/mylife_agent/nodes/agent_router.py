@@ -1,6 +1,5 @@
 from mylife_agent.state import AgentState
 
-
 def make_llm_router_node(llm, tools):
     llm_with_tools = llm.bind_tools(tools)
 

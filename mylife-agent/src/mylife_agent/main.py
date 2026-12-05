@@ -6,7 +6,7 @@ from mylife_agent.app import app
 from mylife_agent.state import AgentState
 from mylife_agent.routing import route_decision
 from mylife_agent.nodes.agent_router import make_llm_router_node
-from mylife_agent.tools.activities import search_my_memory  
+from mylife_agent.tools import memory_tools, task_tools  # noqa: F401  (register tools)
 
 @app.entrypoint
 def build_agent():
